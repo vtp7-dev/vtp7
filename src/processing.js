@@ -60,6 +60,7 @@ function processResponse(answer) {
         used_typo = false;
     } else {
         used_typo = true;
+        alert("set: " + usedTypo);
     }
 };
 
@@ -67,6 +68,7 @@ function getType(answer) {
     if (answer === getCurrentDef()) {
         return ResultType.CORRECT;
     }
+    alert("read: " + usedTypo);
     if (!usedTypo) {
         let score = adaptedTypoScore(answer, getCurrentDef())
         let calLen = clamp(getCurrentDef().length / 2 - 0.5, 0.5, 4)
