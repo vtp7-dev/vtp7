@@ -57,10 +57,9 @@ function processResponse(answer) {
     if (type !== ResultType.TYPO) {
         //append to stack (correct, time, prompt[id])
         displayNextPrompt();
-        used_typo = false;
+        usedTypo = false;
     } else {
-        used_typo = true;
-        alert("set: " + usedTypo);
+        usedTypo = true;
     }
 };
 
@@ -68,7 +67,6 @@ function getType(answer) {
     if (answer === getCurrentDef()) {
         return ResultType.CORRECT;
     }
-    alert("read: " + usedTypo);
     if (!usedTypo) {
         let score = adaptedTypoScore(answer, getCurrentDef())
         let calLen = clamp(getCurrentDef().length / 2 - 0.5, 0.5, 4)
