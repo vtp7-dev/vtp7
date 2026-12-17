@@ -19,7 +19,7 @@ const form = document.getElementById("answer-form");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
-const defs = ["1", "2", "3", "4"];
+const defs = ["a", "b", "c", "d"];
 let usedTypo = false;
 let currentID = Math.floor(Math.random() * words.length);
 
@@ -65,7 +65,7 @@ function getType(answer) {
 
 // strip response of anything that isnt a letter
 function cleanResponse(answer) {
-    return answer.replace(/[^a-zA-Z]/g, "");
+    return answer.replace(/[^a-zA-Z0-9]/g, "");
 }
 
 // remove answer argument later
