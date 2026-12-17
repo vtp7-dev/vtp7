@@ -19,14 +19,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     // and another with definitons, all cleaned and duplicated in case of brackets
     let prompts = [];
     let defs = [];
+    // we also need raw defs to show correct answers
+    let rawDefs = [];
     try {
         const data = await loadWords("./io/words.json");
         for (const item of data) {
             // immediately accept prompt
             prompts.push(item.prompt);
             let temp = [];
+            let temp1 = [];
             // iterate every definition
             for (const def of item.def) {
+                temp1.push(def);
                 let final = cleanResponse1(def);
                 if (final.includes("(")) {
                     // take one version with brackets removed but words kept
@@ -40,10 +44,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             // push nested array
             defs.push(temp);
+            rawDefs.push(temp1);
         }
         //debug
         console.log(prompts);
         console.log(defs);
+        console.log(rawDefs);
     } catch (err) {
         console.error("Corrupt data present: " + err);
     }
