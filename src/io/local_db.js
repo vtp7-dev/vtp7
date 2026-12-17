@@ -14,11 +14,22 @@ async function loadWords(url) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+    let prompts = [];
+    let defs = [];
     try {
         const data = await loadWords("./io/words.json");
-        data
+        for (const item of data) {
+            prompts.push(item.prompt);
+            let temp = [];
+            for (const def of item.def) {
+                temp.push(def);
+            }
+            defs.push(temp);
+        }
+        console.log(prompts);
+        console.log(defs);
     } catch (err) {
-        console.error("Error loading JSON: " + err);
+        console.error("Corrupt data present: " + err);
     }
 });
 

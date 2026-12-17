@@ -28,7 +28,7 @@ const form = document.getElementById("answer-form");
 const box = document.getElementById("answer");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
-const words = ["1", "2", "3", "4"];
+const prompts = ["1", "2", "3", "4"];
 // this must be cleaned before hand
 const defs = [["one", "1"], ["two", "2"], ["three", "3"], ["four", "4"]];
 let usedTypo = false;
@@ -140,8 +140,8 @@ function cleanResponse(answer) {
 
 // remove answer argument later
 function displayNextPrompt() {
-    currentID = Math.floor(Math.random() * words.length);
-    prompt.textContent = words[currentID];
+    currentID = Math.floor(Math.random() * prompts.length);
+    prompt.textContent = prompts[currentID];
     box.value = "";
 }
 
