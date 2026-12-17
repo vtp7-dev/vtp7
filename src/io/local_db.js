@@ -5,7 +5,7 @@
  * and needs to use brackets to create multiple alternative definitions
  */
 
-async function loadWords(url = "./words.json") {
+async function loadWords(url) {
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error("Couldn't load words. Status: " + response.status);
@@ -15,7 +15,7 @@ async function loadWords(url = "./words.json") {
 
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        const data = await loadWords("./words.json");
+        const data = await loadWords("./io/words.json");
         console.log("test:", data);
     } catch (err) {
         console.error("Error loading JSON: " + err);
