@@ -16,6 +16,7 @@
 
 
 const form = document.getElementById("answer-form");
+const box = document.getElementById("answer");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
@@ -39,6 +40,8 @@ form.addEventListener("submit", (event) => {
 
     const data = new FormData(form);
     const answer = data.get("answer");
+
+    box.textContent = "";
 
     processResponse(answer)
 });
