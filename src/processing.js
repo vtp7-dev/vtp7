@@ -19,6 +19,7 @@ const form = document.getElementById("answer-form");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
+const defs = ["1", "2", "3", "4"];
 let usedTypo = false;
 let currentID = Math.floor(Math.random() * words.length);
 
@@ -53,7 +54,13 @@ function processResponse(answer) {
 };
 
 function getType(answer) {
-    return ResultType.CORRECT;
+    if (answer === defs[currentID]) {
+        return ResultType.CORRECT;
+    }
+    if (!usedTypo) {
+        //typo logic
+    }
+    return ResultType.WRONG;
 }
 
 // strip response of anything that isnt a letter
