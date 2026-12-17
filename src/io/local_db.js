@@ -28,7 +28,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             // iterate every definition
             for (const def of item.def) {
                 let final = cleanResponse(def);
-                console.log("final: "+ final)
+                console.log("not: " + def);
+                console.log("final: " + final);
                 if (final.includes("(")) {
                     // take one version with brackets removed but words kept
                     temp.push(final.replace(/[()]/g, ""));
