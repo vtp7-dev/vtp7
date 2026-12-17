@@ -1,14 +1,14 @@
-p[data-type="none"] {
+p1[data-type="none"] {
 }
 
-p[data-type="correct"] {
+p1[data-type="correct"] {
     color: lawngreen;
 }
 
-p[data-type="wrong"] {
+p1[data-type="wrong"] {
     color: red;
 }
 
-p[data-type="typo"] {
+p1[data-type="typo"] {
     color: orange;
 }
