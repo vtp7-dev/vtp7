@@ -22,7 +22,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             prompts.push(item.prompt);
             let temp = [];
             for (const def of item.def) {
-                temp.push(def);
+                let final = cleanResponse(def);
+                temp.push(final.replace(/[()]/g, ""));
+                temp.push(final.replace(/\([^)]*\)/g, ""));
             }
             defs.push(temp);
         }
