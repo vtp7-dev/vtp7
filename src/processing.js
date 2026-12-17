@@ -133,9 +133,9 @@ function adaptedTypoScore(s, t) {
     return d[n][m];
 }
 
-// strip response of anything that isnt a letter
+// strip response of anything that isnt a letter or number
 function cleanResponse(answer) {
-    return answer.replace(/[^a-zA-Z0-9]/g, "");
+    return answer.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
 }
 
 // remove answer argument later
