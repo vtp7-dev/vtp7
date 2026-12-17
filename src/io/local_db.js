@@ -13,21 +13,35 @@ async function loadWords(url) {
     return response.json();
 }
 
+// this loads the json smartly
 document.addEventListener("DOMContentLoaded", async () => {
+    // we need 2 arrays, 1 with all prompts, uncleaned
+    // and another with definitons, all cleaned and duplicated in case of brackets
     let prompts = [];
     let defs = [];
     try {
         const data = await loadWords("./io/words.json");
         for (const item of data) {
+            // immediately accept prompt
             prompts.push(item.prompt);
             let temp = [];
+            // iterate every definition
             for (const def of item.def) {
                 let final = cleanResponse(def);
-                temp.push(final.replace(/[()]/g, ""));
-                temp.push(final.replace(/\([^)]*\)/g, ""));
+                if (final.includes("(")) {
+                    // take one version with brackets removed but words kept
+                    temp.push(final.replace(/[()]/g, ""));
+                    // take one version with bracketed contents stripped
+                    temp.push(final.replace(/\([^)]*\)/g, ""));
+                } else {
+                    // simply take stripped version if there are no brackets to clean
+                    temp.push(final);
+                }
             }
+            // push nested array
             defs.push(temp);
         }
+        //debug
         console.log(prompts);
         console.log(defs);
     } catch (err) {
