@@ -11,13 +11,22 @@
 *
 * OPTIONAL:
 * wait until db definitely received our response?
-* for now i dont worry about this
+* for now i don't worry about this
 * */
 
 
 const form = document.getElementById("answer-form");
 const prompt = document.getElementById("prompt");
+const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
+let usedTypo = false;
+let currentID = Math.floor(Math.random() * words.length);
+
+const ResultType = Object.freeze({
+    CORRECT: "correct",
+    WRONG: "wrong",
+    TYPO: "typo"
+});
 
 // when you click the button
 form.addEventListener("submit", (event) => {
@@ -28,20 +37,51 @@ form.addEventListener("submit", (event) => {
 
     processResponse(answer)
 });
+
 // ...
 function processResponse(answer) {
     answer = cleanResponse(answer);
-    //append to stack
-    displayNextPrompt(answer);
+    let type = getType(answer);
+    displayCorrectness(type);
+    if (type !== ResultType.TYPO) {
+        //append to stack (correct, time, prompt[id])
+        displayNextPrompt(answer);
+        used_typo = false;
+    } else {
+        used_typo = true;
+    }
 };
+
+function getType(answer) {
+    return ResultType.CORRECT;
+}
 
 // strip response of anything that isnt a letter
 function cleanResponse(answer) {
     return answer.replace(/[^a-zA-Z]/g, "");
 }
 
-// ...
+// remove answer argument later
 function displayNextPrompt(answer) {
-    prompt.textContent = answer
+    currentID = Math.floor(Math.random() * words.length);
+    prompt.textContent = words[currentID];
+}
+
+// ...
+function displayCorrectness(type) {
+    switch (type) {
+        case ResultType.CORRECT:
+            result.textContent = "Correct!";
+            result.dataset.type = "correct";
+            break;
+        case ResultType.WRONG:
+            result.textContent = "Incorrect";
+            result.dataset.type = "wrong";
+            break;
+        case ResultType.TYPO:
+            result.textContent = "Typo. Try again.";
+            result.dataset.type = "typo";
+            break;
+    }
 }
 
