@@ -53,5 +53,5 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 // strip response of anything that isnt a letter
 function cleanResponse(answer) {
-    return answer.replace(/[^a-zA-Z0-9()]/g, "").toLowerCase();
+    return answer.replace(/[^a-z0-9()]/g, "");
 }
