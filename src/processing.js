@@ -41,8 +41,6 @@ form.addEventListener("submit", (event) => {
     const data = new FormData(form);
     const answer = data.get("answer");
 
-    box.textContent = "";
-
     processResponse(answer)
 });
 
@@ -132,6 +130,7 @@ function cleanResponse(answer) {
 function displayNextPrompt() {
     currentID = Math.floor(Math.random() * words.length);
     prompt.textContent = words[currentID];
+    box.value = "";
 }
 
 // ...
