@@ -21,12 +21,16 @@ const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
 const defs = ["a", "b", "c", "d"];
 let usedTypo = false;
-let currentID = Math.floor(Math.random() * words.length);
+let currentID = -1;
 
 const ResultType = Object.freeze({
     CORRECT: "correct",
     WRONG: "wrong",
     TYPO: "typo"
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    init();
 });
 
 // when you click the button
@@ -39,6 +43,11 @@ form.addEventListener("submit", (event) => {
     processResponse(answer)
 });
 
+function init() {
+    // load db and construct word order
+    displayNextPrompt();
+}
+
 // ...
 function processResponse(answer) {
     answer = cleanResponse(answer);
@@ -46,7 +55,7 @@ function processResponse(answer) {
     displayCorrectness(type);
     if (type !== ResultType.TYPO) {
         //append to stack (correct, time, prompt[id])
-        displayNextPrompt(answer);
+        displayNextPrompt();
         used_typo = false;
     } else {
         used_typo = true;
@@ -69,7 +78,7 @@ function cleanResponse(answer) {
 }
 
 // remove answer argument later
-function displayNextPrompt(answer) {
+function displayNextPrompt() {
     currentID = Math.floor(Math.random() * words.length);
     prompt.textContent = words[currentID];
 }
