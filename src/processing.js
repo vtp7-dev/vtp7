@@ -32,7 +32,7 @@ form.addEventListener("submit", (event) => {
 function processResponse(answer) {
     answer = cleanResponse(answer);
     //append to stack
-    displayNextPrompt();
+    displayNextPrompt(answer);
 };
 
 // strip response of anything that isnt a letter
@@ -41,7 +41,7 @@ function cleanResponse(answer) {
 }
 
 // ...
-function displayNextPrompt() {
-    prompt.textContent = words[Math.floor(Math.random() * words.length)]
+function displayNextPrompt(answer) {
+    prompt.textContent = answer
 }
 
