@@ -153,7 +153,8 @@ function displayCorrectness(type) {
             result.dataset.type = "correct";
             break;
         case ResultType.WRONG:
-            result.textContent = "Incorrect, correct="+getCurrentDefsFormatted();
+            result.textContent = "Incorrect, correct="
+                +getCurrentDefsFormatted();
             result.dataset.type = "wrong";
             break;
         case ResultType.TYPO:
