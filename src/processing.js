@@ -1,18 +1,27 @@
 /*
-* ON LOAD: HTML IS EMPTY
-* it should load response stack or prompt stack into memory
-* find correct word
-* insert word into prompt
-*
-* ON CLICK:
-* push response onto local stack
-* async: push response to stack on db
-* pick next word
-*
-* OPTIONAL:
-* wait until db definitely received our response?
-* for now i don't worry about this
-* */
+ * dev log 1
+ * ON LOAD: HTML IS EMPTY
+ * it should load response stack or prompt stack into memory
+ * find correct word
+ * insert word into prompt
+ *
+ * ON CLICK:
+ * push response onto local stack
+ * async: push response to stack on db
+ * pick next word
+ *
+ * OPTIONAL:
+ * wait until db definitely received our response?
+ * for now i don't worry about this
+ *
+ */
+
+/*
+ * dev log 2
+ * need some way to generate words and defs (externally?)
+ * json parser needed
+ * decide on format
+ */
 
 
 const form = document.getElementById("answer-form");
@@ -20,7 +29,8 @@ const box = document.getElementById("answer");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
-const defs = ["one", "two", "three", "four"];
+// this must be cleaned before hand
+const defs = [["one", "1"], ["two", "2"], ["three", "3"], ["four", "4"]];
 let usedTypo = false;
 let currentID = -1;
 
@@ -64,14 +74,16 @@ function processResponse(answer) {
 };
 
 function getType(answer) {
-    if (answer === getCurrentDef()) {
+    if (getCurrentDefs().includes(answer)) {
         return ResultType.CORRECT;
     }
     if (!usedTypo) {
-        let score = adaptedTypoScore(answer, getCurrentDef())
-        let calLen = clamp(getCurrentDef().length / 2 - 0.5, 0.5, 4)
-        if (score <= calLen) {
-            return ResultType.TYPO;
+        for (const def of getCurrentDefs()) {
+            let score = adaptedTypoScore(answer, def)
+            let calLen = clamp(def.length / 2 - 0.5, 0.5, 4)
+            if (score <= calLen) {
+                return ResultType.TYPO;
+            }
         }
     }
     return ResultType.WRONG;
@@ -141,7 +153,7 @@ function displayCorrectness(type) {
             result.dataset.type = "correct";
             break;
         case ResultType.WRONG:
-            result.textContent = "Incorrect, correct="+getCurrentDef();
+            result.textContent = "Incorrect, correct="+getCurrentDefsFormatted();
             result.dataset.type = "wrong";
             break;
         case ResultType.TYPO:
@@ -151,8 +163,14 @@ function displayCorrectness(type) {
     }
 }
 
-function getCurrentDef() {
-    return cleanResponse(defs[currentID]);
+function getCurrentDefs() {
+    return defs[currentID];
+}
+
+function getCurrentDefsFormatted() {
+    return getCurrentDefs()
+        .map(([label, value]) => `${label}: ${value}`)
+        .join(", ");
 }
 
 function clamp(value, min, max) {
