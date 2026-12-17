@@ -16,7 +16,7 @@ async function loadWords(url) {
 document.addEventListener("DOMContentLoaded", async () => {
     try {
         const data = await loadWords("./io/words.json");
-        console.log("test:", data);
+        data
     } catch (err) {
         console.error("Error loading JSON: " + err);
     }
