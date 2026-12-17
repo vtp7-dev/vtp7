@@ -19,7 +19,7 @@ const form = document.getElementById("answer-form");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
 const words = ["1", "2", "3", "4"];
-const defs = ["a", "b", "c", "d"];
+const defs = ["one", "two", "three", "four"];
 let usedTypo = false;
 let currentID = -1;
 
