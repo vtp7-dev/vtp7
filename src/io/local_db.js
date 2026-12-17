@@ -27,9 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             let temp = [];
             // iterate every definition
             for (const def of item.def) {
-                let final = cleanResponse(def);
-                console.log("not: " + def);
-                console.log("final: " + final);
+                let final = cleanResponse1(def);
                 if (final.includes("(")) {
                     // take one version with brackets removed but words kept
                     temp.push(final.replace(/[()]/g, ""));
@@ -52,6 +50,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // strip response of anything that isnt a letter
-function cleanResponse(answer) {
-    return answer.replace(/[^a-zA-Z0-9()]/g, "+");
+function cleanResponse1(answer) {
+    return answer.replace(/[^a-zA-Z0-9()]/g, "").toLowerCase();
 }
