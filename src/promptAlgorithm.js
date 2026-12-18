@@ -110,7 +110,7 @@ export class SpacedRepetition extends Algorithm {
         let index;
         if (type === ResultType.CORRECT) {
             // handle correct answers
-            index = this.random.upTo(len * CORRECT_INSERTION_SLICE) +
+            index = this.random.upTo(this.len * CORRECT_INSERTION_SLICE) +
                 (1 - CORRECT_INSERTION_SLICE)
         } else {
             // handle wrong answers
