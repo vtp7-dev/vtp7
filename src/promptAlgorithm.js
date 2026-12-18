@@ -56,7 +56,7 @@ export class SpacedRepetition extends Algorithm {
         this.current = 0;
         this.random = new Random(50);
         this.responseStack = responseStack;
-        this.order = generateOrder(this.responseStack);
+        this.order = this.generateOrder(this.responseStack);
     }
 
     generateOrder(responseStack) {
@@ -76,7 +76,7 @@ export class SpacedRepetition extends Algorithm {
     // placeholder: goes in order
     nextPrompt(response) {
         this.responseStack.push(response);
-        generateResponse(
+        this.generateOrder(
             this.responseStack
         )
         return this.order[0];

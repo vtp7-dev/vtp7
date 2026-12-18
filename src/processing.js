@@ -23,6 +23,7 @@
  * decide on format
  */
 
+import {adaptedTypoScore} from "./util.js";
 
 const form = document.getElementById("answer-form");
 const box = document.getElementById("answer");
@@ -99,50 +100,6 @@ function getType(answer) {
     return ResultType.WRONG;
 }
 
-// Sourced from original VTP6
-// credits to https://stackoverflow.com/a/11958496 by James Westgate
-// adapted to lower cost of swapping
-function adaptedTypoScore(s, t) {
-    const n = s.length;
-    const m = t.length;
-
-    if (n === 0) return m;
-    if (m === 0) return n;
-
-    const d = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
-
-    for (let i = 0; i <= n; i++) d[i][0] = i;
-    for (let j = 0; j <= m; j++) d[0][j] = j;
-
-    for (let i = 1; i <= n; i++) {
-        const s_i = s[i - 1];
-
-        for (let j = 1; j <= m; j++) {
-            const t_j = t[j - 1];
-            const subCost = s_i === t_j ? 0 : 1;
-
-            let best = Math.min(
-                d[i - 1][j] + 1,
-                d[i][j - 1] + 1,
-                d[i - 1][j - 1] + subCost
-            );
-
-            if (
-                i > 1 &&
-                j > 1 &&
-                s[i - 1] === t[j - 2] &&
-                s[i - 2] === t[j - 1]
-            ) {
-                best = Math.min(best, d[i - 2][j - 2] + 0.5);
-            }
-
-            d[i][j] = best;
-        }
-    }
-
-    return d[n][m];
-}
-
 // strip response of anything that isnt a letter or number
 function cleanResponse(answer) {
     return answer.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
@@ -153,6 +110,7 @@ function displayNextPrompt(type) {
     currentID = algorithm.nextPrompt(
         new Response(type, lastTime - Date.now(), currentID)
     );
+    lastTime = Date.now();
     prompt.textContent = prompts[currentID];
     box.value = "";
 }
