@@ -195,9 +195,8 @@ export class SpacedRepetition extends Algorithm {
     // run through a full responseStack
     // can be used to sync
     // or repair in case of desync
-    //
-    // NOTE: removed shuffledIDs, it was pointless
     generateOrder(responseStack) {
+        // same random on same seed for consistency
         this.random = new Random(50);
 
         // init all arrays
@@ -237,13 +236,13 @@ export class SpacedRepetition extends Algorithm {
         // most basic logic of all, take current answer and reinsert later
         // has no memory - for now
         this.order.splice(
-            this.getPresentationDelay(timeTaken, answerType),
+            this.getPresentationDelay(timeTaken, answerType, id),
             0, this.order.shift()
         )
     }
 
     // main part of algorithm
-    getPresentationDelay(millis, type) {
+    getPresentationDelay(millis, type, id) {
         // default to stay on same card.
         let index = 1;
         let isLearning = this.learning.includes(id);
