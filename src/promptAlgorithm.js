@@ -73,6 +73,11 @@ export class SpacedRepetition extends Algorithm {
             let timeMillis = response.timeMillis;
             let id = response.id;
             let answerType = response.answerType;
+            // continuity check
+            if (id !== this.order[0]) {
+                throw new Error("Response stack contains response for wrong ID(s)!");
+            }
+
             // for now we will just navigate the shuffled list in order.
             // trying to see if this maintains continuity.
             this.order.push(this.order.shift())
