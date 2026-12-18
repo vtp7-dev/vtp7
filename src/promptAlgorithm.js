@@ -244,7 +244,8 @@ export class SpacedRepetition extends Algorithm {
 
     // main part of algorithm
     getPresentationDelay(millis, type) {
-        let index;
+        // default to stay on same card.
+        let index = 1;
         let isLearning = this.learning.includes(id);
         let isFirstTry = this.firstTry.includes(id);
 
