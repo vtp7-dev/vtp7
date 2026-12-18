@@ -131,6 +131,6 @@ export class SpacedRepetition extends Algorithm {
             this.responseStack
         )
         let id = this.order[0];
-        return new Prompt(this.seen.includes(id), id);
+        return new Prompt(!this.seen.includes(id), id);
     }
 }

@@ -107,7 +107,7 @@ function cleanResponse(answer) {
 
 // chooses next prompt
 function displayNextPrompt(type) {
-    nextPrompt = algorithm.nextPrompt(
+    let nextPrompt = algorithm.nextPrompt(
         new Response(type, lastTime - Date.now(), currentID)
     );
     currentID = nextPrompt.id;
