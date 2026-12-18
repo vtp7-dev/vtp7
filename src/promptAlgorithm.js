@@ -209,8 +209,6 @@ export class SpacedRepetition extends Algorithm {
         this.firstTry = [];
         this.learnt = new LearntList();
 
-        this.dueCooldown = 0;
-
         for (const response of responseStack) {
             this.handleResponse(response);
         }
