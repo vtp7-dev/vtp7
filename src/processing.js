@@ -31,6 +31,12 @@
  *  - still takes 5-15ms on my really old CPU
  *    per response, after adding 6000 responses
  *    to the stack.
+ *  - control tests takes 0-1ms per response
+ *    when responseStack is (near) empty
+ *
+ * based off this, i will try to move towards
+ * only computing new part of order, instead of
+ * recomputing it every time
  */
 
 import {adaptedTypoScore, clamp} from "./util.js";
@@ -78,6 +84,9 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
+    for (let i = 0; i < 6000; i++) {
+        processResponse("wrong2");
+    }
 }
 
 // ...

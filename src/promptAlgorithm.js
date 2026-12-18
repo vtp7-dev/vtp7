@@ -81,24 +81,34 @@ export class SpacedRepetition extends Algorithm {
         this.random = new Random(50);
         this.order = [...this.shuffledIDs];
         this.seen = [];
-        // implement spaced repetition here!!
+
         for (const response of responseStack) {
-            let timeMillis = response.timeMillis;
-            let id = response.id;
-            let answerType = response.answerType;
-            // continuity check
-            // this ensures our algorithm is actually following the stack properly.
-            if (id !== this.order[0]) {
-                throw new Error("Response stack contains response for wrong ID(s)!");
-            }
-            this.seen.push(id);
-            // most basic logic of all, take current answer and reinsert later
-            // has no memory - for now
-            this.order.splice(
-                this.getPresentationDelay(timeMillis, answerType),
-                0, this.order.shift()
-            )
+            this.handleResponse(response);
         }
+    }
+
+    handleResponse(response) {
+        let timeMillis = response.timeMillis;
+        let id = response.id;
+        let answerType = response.answerType;
+
+        // continuity check
+        // this ensures our algorithm is actually following the stack properly.
+        if (id !== this.order[0]) {
+            throw new Error("Handled response is for wrong ID!");
+        }
+
+        // this relentless push prioritises performance over memory
+        // since memory usage from extra numbers isn't as significant
+        // as querying for said number
+        this.seen.push(id);
+
+        // most basic logic of all, take current answer and reinsert later
+        // has no memory - for now
+        this.order.splice(
+            this.getPresentationDelay(timeMillis, answerType),
+            0, this.order.shift()
+        )
     }
 
     // main part of algorithm (simple version)
@@ -122,6 +132,8 @@ export class SpacedRepetition extends Algorithm {
             ) + MIN_WRONG_RETURN;
         }
         //console.log("Inserted " + type + " answer at index: " + index);
+
+        // make sure we return integer index
         return Math.round(index);
     }
 
@@ -131,9 +143,13 @@ export class SpacedRepetition extends Algorithm {
             this.responseStack.push(response);
         }
         let debug = Date.now();
-        this.generateOrder(
-            this.responseStack
-        )
+
+        //this.generateOrder(
+        //    this.responseStack
+        //)
+
+        this.handleResponse(response)
+
         console.log(Date.now() - debug);
         let id = this.order[0];
         return new Prompt(!this.seen.includes(id), id);
