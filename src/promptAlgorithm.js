@@ -78,6 +78,7 @@ export class SpacedRepetition extends Algorithm {
             [...Array(this.prompts.length).keys()]
         );
         this.order = this.generateOrder(this.responseStack);
+        console.log("Order still inited: " + this.order);
         this.len = this.prompts.length;
     }
 
@@ -89,6 +90,8 @@ export class SpacedRepetition extends Algorithm {
         for (const response of responseStack) {
             this.handleResponse(response);
         }
+
+        console.log("Order inited: " + this.order);
     }
 
     handleResponse(response) {
@@ -141,8 +144,10 @@ export class SpacedRepetition extends Algorithm {
         return Math.round(index);
     }
 
-    // placeholder: goes in order
+    // ...
     nextPrompt(response) {
+        console.log("Order not present?: " + this.order);
+        // ensure this isnt a null 'query' response
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
 
@@ -156,8 +161,10 @@ export class SpacedRepetition extends Algorithm {
             console.log(Date.now() - debug);
         }
 
-
+        // next prompt will be next in the order
         let id = this.order[0];
+
+        // checks if this id has been seen before
         return new Prompt(!this.seen.includes(id), id);
     }
 }
