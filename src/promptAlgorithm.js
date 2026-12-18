@@ -21,7 +21,7 @@ export class SpacedRepetition extends Algorithm {
 
     constructor(dbLength) {
         super(dbLength);
-        current = 0;
+        this.current = 0;
     }
 
     // placeholder: goes in order
