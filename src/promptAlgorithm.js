@@ -20,12 +20,14 @@ export const ResultType = Object.freeze({
 
 export class Response {
     answerType;
-    timeMillis;
+    timeTaken;
+    timeFinished;
     id;
 
-    constructor(type, timeMillis, id) {
+    constructor(type, timeTaken, timeFinished, id) {
         this.answerType = type;
-        this.timeMillis = timeMillis;
+        this.timeTaken = timeTaken;
+        this.timeFinished = timeFinished;
         this.id = id;
     }
 }
@@ -54,6 +56,87 @@ export class RandomSelection extends Algorithm {
     }
 }
 
+// these 2 helper classes act as lists with extra
+// information attached.
+class LearntList {
+    IDs;
+    times;
+
+    constructor() {
+        this.IDs = [];
+        this.times = [];
+    }
+
+    push(ID, timeFinished) {
+        this.IDs.push(ID);
+        this.times.push(timeFinished);
+    }
+
+    getAndRemoveRandomDue(random, dueMS) {
+        // nothing learnt check
+        if (this.IDs.length === 0) {
+            return null;
+        }
+
+        let index = this.getRandomDueIndex(random, dueMS);
+
+        if (index === -1) {
+            return null;
+        }
+
+        let id = IDs[index];
+
+        this.IDs.splice(index, 1);
+        this.times.splice(index, 1);
+
+        return id;
+    }
+
+    getRandomDueIndex(random, dueMS) {
+        let due = [];
+
+        for (let i = 0; i < ids.length; i++) {
+            if (Date.now() - this.times[i] > dueMS) {
+                due.push(i);
+            }
+        }
+
+        // nothing is due check
+        if (due.length === 0) {
+            return -1;
+        }
+
+        // fast exit
+        if (due.length === 1) {
+            return due[0];
+        }
+
+        let randomIndex = due[random.upTo(due.length)];
+        return randomIndex;
+    }
+}
+
+// TODO: FINISH THIS
+class LearningList {
+    IDs;
+    amount;
+
+    constructor() {
+        this.IDs = [];
+        this.amount = [];
+    }
+
+    push(ID) {
+        let index = this.IDs.indexOf(ID);
+        if (index !== -1) {
+            this.amount[index]++;
+        } else {
+            this.IDs.push(ID);
+            this.amount.push(1);
+        }
+    }
+}
+
 // this algorithm is very slow, but im tryna see what works rn
 // it should rebuild order every time a response is asked for
 // this does mean you will always get a consistent stack
@@ -77,9 +160,21 @@ export class SpacedRepetition extends Algorithm {
 
     // different 'states' that the algorithm is in
     // based on the responseStack
-    seen;
-    learning;
-    firstTry;
+    seen; // append when id is shown. never remove
+    learning; /* append when id was got wrong.
+                 remove once id has been got
+                 right a certain amount of times,
+                 and transfer to learnt. */
+    firstTry; /* append when id is got right first try,
+                 i.e. not in learning.
+                 remove once you get it right twice,
+                 and transfer to learnt. */
+
+    // learnt words, to be reviewed in N days
+    // will be moved to very back of order
+    // so they don't come back before they
+    // are due.
+    learnt;
 
     constructor(prompts, responseStack) {
         super(prompts);
@@ -96,14 +191,18 @@ export class SpacedRepetition extends Algorithm {
     // NOTE: removed shuffledIDs, it was pointless
     generateOrder(responseStack) {
         this.random = new Random(50);
+
+        // init all arrays
         this.order = this.random.shuffle(
             // cool trick to make a list of IDs
             [...Array(this.prompts.length).keys()]
         );
         this.seen = [];
-        //TODO: IMPLEMENT THESE
-        this.learning = [];
+        this.learning = new LearningList();
         this.firstTry = [];
+        this.learnt = new LearntList();
+
+        this.dueCooldown = 0;
 
         for (const response of responseStack) {
             this.handleResponse(response);
@@ -112,14 +211,14 @@ export class SpacedRepetition extends Algorithm {
 
     // id must be updated after response handled
     handleResponse(response) {
-        let timeMillis = response.timeMillis;
+        let timeTaken = response.timeTaken;
         let id = response.id;
         let answerType = response.answerType;
 
         // continuity check
         // this ensures our algorithm is actually following the stack properly.
         if (id !== this.order[0]) {
-            throw new Error("Handled response is for wrong ID!");
+            throw new Error("Handled response is for the wrong ID!");
         }
 
         // this relentless push prioritises performance over memory
@@ -130,35 +229,39 @@ export class SpacedRepetition extends Algorithm {
         // most basic logic of all, take current answer and reinsert later
         // has no memory - for now
         this.order.splice(
-            this.getPresentationDelay(timeMillis, answerType),
+            this.getPresentationDelay(timeTaken, answerType),
             0, this.order.shift()
         )
     }
 
-    // main part of algorithm (simple version)
+    // main part of algorithm
     getPresentationDelay(millis, type) {
-        // eg 0.1 inserts correct answers into back 10% of the order
-        const CORRECT_INSERTION_SLICE = 0.75;
-        // min/max values for wrong answers returning - can be delayed
-        const MIN_WRONG_RETURN = 6;
-        const MAX_WRONG_RETURN = 8;
-
         let index;
+        let isLearning = this.learning.includes(id);
+        let isFirstTry = this.firstTry.includes(id);
 
+        // TODO: FINISH ALGORITHM LOGIC
         if (type === ResultType.CORRECT) {
             // handle correct answers
-            index = this.random.upTo(this.len * CORRECT_INSERTION_SLICE) +
-                (1 - CORRECT_INSERTION_SLICE)
+            if (isLearning) {
+                //handle learning
+            } else if (isFirstTry) {
+                //handle learn
+            } else {
+                //handle firstTry
+            }
         } else {
             // handle wrong answers
-            index = this.random.upTo(
-                MAX_WRONG_RETURN - MIN_WRONG_RETURN + 1
-            ) + MIN_WRONG_RETURN;
+            //handle learning
         }
-        //console.log("Inserted " + type + " answer at index: " + index);
 
         // make sure we return integer index
         return Math.round(index);
+    }
+
+    // TODO: FINISH DUE LOGIC
+    handleDue() {
+
     }
 
     // ...
@@ -168,6 +271,8 @@ export class SpacedRepetition extends Algorithm {
             this.responseStack.push(response);
             this.handleResponse(response)
         }
+
+        this.handleDue();
 
         // next prompt will be next in the order
         let id = this.order[0];
