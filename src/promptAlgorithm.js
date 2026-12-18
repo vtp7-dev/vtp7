@@ -1,31 +1,84 @@
-export class Algorithm {
-    dbLength;
+import {Random} from "./random.js"
 
-    constructor(dbLength) {
-        this.dbLength = dbLength;
+export class Algorithm {
+    prompts;
+
+    constructor(prompts) {
+        this.prompts = prompts;
     }
 
-    nextPrompt() {
+    nextPrompt(response) {
         return -1;
     }
 }
 
-export class RandomSelection extends Algorithm {
-    nextPrompt() {
-        return Math.floor(Math.random() * dbLength);
+export const ResultType = Object.freeze({
+    CORRECT: "correct",
+    WRONG: "wrong",
+    TYPO: "typo"
+});
+
+export class Response {
+    resultType;
+    timeMillis;
+    id;
+
+    constructor(type, timeMillis, id) {
+        this.resultType = type;
+        this.timeMillis = timeMillis;
+        this.id = id;
     }
 }
 
+export class RandomSelection extends Algorithm {
+    random;
+
+    constructor(prompts) {
+        super(prompts);
+        this.random = new Random(50);
+    }
+
+    nextPrompt(response) {
+        return Math.floor(Math.random() * this.prompts.length);
+    }
+}
+
+// this algorithm is very slow, but im tryna see what works rn
+// it should rebuild order every time a response is asked for
+// this does mean you will always get a consistent stack
 export class SpacedRepetition extends Algorithm {
     current;
+    random;
+    responseStack;
 
-    constructor(dbLength) {
-        super(dbLength);
+    constructor(prompts, responseStack) {
+        super(prompts);
         this.current = 0;
+        this.random = new Random(50);
+        this.responseStack = responseStack;
+        this.order = generateOrder(this.responseStack);
+    }
+
+    generateOrder(responseStack) {
+        this.order = this.random.shuffle(this.prompts);
+        // implement spaced repetition here!!
+        for (const response of responseStack) {
+            let timeMillis = response.timeMillis;
+            let id = response.id;
+            let resultType = response.resultType;
+            console.log("STACK: "+id);
+            // for now we will just navigate the shuffled list in order.
+            // trying to see if this maintains continuity.
+            this.order.push(this.order.shift())
+        }
     }
 
     // placeholder: goes in order
-    nextPrompt() {
-        return current++;
+    nextPrompt(response) {
+        this.responseStack.push(response);
+        generateResponse(
+            this.responseStack
+        )
+        return this.order[0];
     }
 }

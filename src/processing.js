@@ -39,18 +39,13 @@ import {prompts, defs, rawDefs, initLocalDb} from "./io/localDb.js";
 
 let usedTypo = false;
 let currentID = -1;
+let lastTime;
 
 // algorithm system
 
-import {RandomSelection, SpacedRepetition} from "./promptAlgorithm.js";
+import {RandomSelection, SpacedRepetition, ResultType, Response} from "./promptAlgorithm.js";
 
 let algorithm;
-
-const ResultType = Object.freeze({
-    CORRECT: "correct",
-    WRONG: "wrong",
-    TYPO: "typo"
-});
 
 document.addEventListener("DOMContentLoaded", () => {
     init();
@@ -69,7 +64,8 @@ form.addEventListener("submit", (event) => {
 async function init() {
     // load db and construct word order
     await initLocalDb();
-    algorithm = new SpacedRepetition(prompts.length);
+    algorithm = new SpacedRepetition(prompts.length, []);
+    lastTime = Date.now();
     displayNextPrompt();
 }
 
@@ -80,7 +76,7 @@ function processResponse(answer) {
     displayCorrectness(type);
     if (type !== ResultType.TYPO) {
         //append to stack (correct, time, prompt[id])
-        displayNextPrompt();
+        displayNextPrompt(type);
         usedTypo = false;
     } else {
         usedTypo = true;
@@ -153,8 +149,10 @@ function cleanResponse(answer) {
 }
 
 // chooses next prompt
-function displayNextPrompt() {
-    currentID = algorithm.nextPrompt();
+function displayNextPrompt(type) {
+    currentID = algorithm.nextPrompt(
+        new Response(type, lastTime - Date.now(), currentID)
+    );
     prompt.textContent = prompts[currentID];
     box.value = "";
 }
