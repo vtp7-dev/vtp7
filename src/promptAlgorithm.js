@@ -250,15 +250,15 @@ export class SpacedRepetition extends Algorithm {
         if (type === ResultType.CORRECT) {
             // handle correct answers
             if (isLearning) {
-                //handle learning
+                // handle learning
             } else if (isFirstTry) {
-                //handle learn
+                // handle learn
             } else {
-                //handle firstTry
+                // handle firstTry
             }
         } else {
             // handle wrong answers
-            //handle learning
+            // handle learning
         }
 
         // make sure we return integer index
