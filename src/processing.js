@@ -23,7 +23,7 @@
  * decide on format
  */
 
-import {adaptedTypoScore} from "./util.js";
+import {adaptedTypoScore, clamp} from "./util.js";
 
 const form = document.getElementById("answer-form");
 const box = document.getElementById("answer");
@@ -107,9 +107,11 @@ function cleanResponse(answer) {
 
 // chooses next prompt
 function displayNextPrompt(type) {
-    currentID = algorithm.nextPrompt(
+    nextPrompt = algorithm.nextPrompt(
         new Response(type, lastTime - Date.now(), currentID)
     );
+    currentID = nextPrompt.id;
+    console.log(nextPrompt.isNew);
     lastTime = Date.now();
     prompt.textContent = prompts[currentID];
     box.value = "";
@@ -141,9 +143,5 @@ function getCurrentDefs() {
 function getCurrentDefsFormatted() {
     return rawDefs[currentID]
         .join(", ");
-}
-
-function clamp(value, min, max) {
-    return Math.min(Math.max(value, min), max);
 }
 

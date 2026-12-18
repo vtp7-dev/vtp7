@@ -71,3 +71,7 @@ export function adaptedTypoScore(s, t) {
 
     return d[n][m];
 }
+
+export function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
