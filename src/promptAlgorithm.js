@@ -75,7 +75,7 @@ export class SpacedRepetition extends Algorithm {
 
     // placeholder: goes in order
     nextPrompt(response) {
-        if (response !== null) {
+        if (response !== null && response.resultType !== null) {
             this.responseStack.push(response);
         }
         this.generateOrder(
