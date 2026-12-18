@@ -52,7 +52,10 @@
  * partially implemented the new algorithm.
  * it still takes 0-1 ms per response at 6k
  * responses.
- * it takes ms to rebuild from stack.
+ * it takes 9ms to rebuild from stack,
+ * which is an acceptable speed for 6k
+ * responses.
+ * it also preserves continuity the entire time!
  */
 
 import {adaptedTypoScore, clamp} from "./util.js";
@@ -101,8 +104,8 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
-    // debug
-    if (true) {
+    // debug test
+    if (false) {
         for (let i = 0; i < 6000; i++) {
             let a = Date.now();
             if (Math.random() > 0.2) {
