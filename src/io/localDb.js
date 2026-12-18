@@ -5,6 +5,13 @@
  * and needs to use brackets to create multiple alternative definitions
  */
 
+// we need 2 arrays, 1 with all prompts, uncleaned
+// and another with definitons, all cleaned and duplicated in case of brackets
+export const prompts = [];
+export const defs = [];
+// we also need raw defs to show correct answers
+export const rawDefs = [];
+
 async function loadWords(url) {
     const response = await fetch(url);
     if (!response.ok) {
@@ -14,13 +21,7 @@ async function loadWords(url) {
 }
 
 // this loads the json smartly
-document.addEventListener("DOMContentLoaded", async () => {
-    // we need 2 arrays, 1 with all prompts, uncleaned
-    // and another with definitons, all cleaned and duplicated in case of brackets
-    let prompts = [];
-    let defs = [];
-    // we also need raw defs to show correct answers
-    let rawDefs = [];
+export async function initLocalDb() {
     try {
         const data = await loadWords("./io/words.json");
         for (const item of data) {
@@ -46,14 +47,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             defs.push(temp);
             rawDefs.push(temp1);
         }
-        //debug
-        console.log(prompts);
-        console.log(defs);
-        console.log(rawDefs);
+        // debug - it works now!
+        //console.log(prompts);
+        //console.log(defs);
+        //console.log(rawDefs);
     } catch (err) {
         console.error("Corrupt data present: " + err);
     }
-});
+}
 
 // strip response of anything that isnt a letter
 function cleanResponse1(answer) {

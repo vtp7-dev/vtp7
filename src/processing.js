@@ -28,9 +28,15 @@ const form = document.getElementById("answer-form");
 const box = document.getElementById("answer");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
-const prompts = ["1", "2", "3", "4"];
+
+// NEW SYSTEM
+
+import {prompts, defs, rawDefs, initLocalDb} from "./io/localDb";
+
+//const prompts = ["1", "2", "3", "4"];
 // this must be cleaned before hand
-const defs = [["one", "1"], ["two", "2"], ["three", "3"], ["four", "4"]];
+//const defs = [["one", "1"], ["two", "2"], ["three", "3"], ["four", "4"]];
+
 let usedTypo = false;
 let currentID = -1;
 
@@ -56,6 +62,7 @@ form.addEventListener("submit", (event) => {
 
 function init() {
     // load db and construct word order
+    initLocalDb();
     displayNextPrompt();
 }
 
