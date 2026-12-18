@@ -23,6 +23,16 @@
  * decide on format
  */
 
+/*
+ * dev log 3
+ * performance on the inefficient algorithm is ok
+ *  - it recomputes the order fully
+ *    every time you respond
+ *  - still takes 5-15ms on my really old CPU
+ *    per response, after adding 6000 responses
+ *    to the stack.
+ */
+
 import {adaptedTypoScore, clamp} from "./util.js";
 
 const form = document.getElementById("answer-form");
@@ -68,10 +78,6 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
-    //testing perforamce
-    for (let i = 0; i < 6354; i++) {
-        processResponse("wrong");
-    }
 }
 
 // ...

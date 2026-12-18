@@ -128,11 +128,9 @@ export class SpacedRepetition extends Algorithm {
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
         }
-        let debug = Date.now();
         this.generateOrder(
             this.responseStack
         )
-        console.log(Date.now() - debug);
         let id = this.order[0];
         return new Prompt(!this.seen.includes(id), id);
     }
