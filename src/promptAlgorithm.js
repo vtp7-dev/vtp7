@@ -69,7 +69,6 @@ export class SpacedRepetition extends Algorithm {
             let timeMillis = response.timeMillis;
             let id = response.id;
             let answerType = response.answerType;
-            console.log("STACK: "+id);
             // for now we will just navigate the shuffled list in order.
             // trying to see if this maintains continuity.
             this.order.push(this.order.shift())
@@ -78,7 +77,6 @@ export class SpacedRepetition extends Algorithm {
 
     // placeholder: goes in order
     nextPrompt(response) {
-        console.log("received response: "+response.answerType);
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
         }

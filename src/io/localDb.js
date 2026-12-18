@@ -48,9 +48,9 @@ export async function initLocalDb() {
             rawDefs.push(temp1);
         }
         // debug - it works now!
-        console.log(prompts);
-        console.log(defs);
-        console.log(rawDefs);
+        //console.log(prompts);
+        //console.log(defs);
+        //console.log(rawDefs);
     } catch (err) {
         console.error("Corrupt data present: " + err);
     }
