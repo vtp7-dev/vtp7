@@ -35,10 +35,12 @@ export class Response {
 export class Prompt {
     id;
     isNew;
+    learningAmount;
 
-    constructor(isNew, id) {
+    constructor(isNew, id, learningAmount) {
         this.isNew = isNew;
         this.id = id;
+        this.learningAmount = learningAmount;
     }
 }
 
@@ -59,26 +61,26 @@ export class RandomSelection extends Algorithm {
 // these 2 helper classes act as lists with extra
 // information attached.
 class LearntList {
-    IDs;
+    ids;
     times;
 
     constructor() {
-        this.IDs = [];
+        this.ids = [];
         this.times = [];
     }
 
-    push(ID, timeFinished) {
-        this.IDs.push(ID);
+    push(id, timeFinished) {
+        this.ids.push(id);
         this.times.push(timeFinished);
     }
 
-    includes(ID) {
-        return this.IDs.includes(ID);
+    includes(id) {
+        return this.ids.includes(id);
     }
 
     getAndRemoveRandomDue(random, dueMS) {
         // nothing learnt check
-        if (this.IDs.length === 0) {
+        if (this.ids.length === 0) {
             return null;
         }
 
@@ -88,9 +90,9 @@ class LearntList {
             return null;
         }
 
-        let id = IDs[index];
+        let id = ids[index];
 
-        this.IDs.splice(index, 1);
+        this.ids.splice(index, 1);
         this.times.splice(index, 1);
 
         return id;
@@ -120,51 +122,59 @@ class LearntList {
     }
 }
 
-// TODO: FINISH THIS
 class LearningList {
-    IDs;
+    ids;
     amount;
 
     constructor() {
-        this.IDs = [];
+        this.ids = [];
         this.amount = [];
     }
 
-    includes(ID) {
-        return this.IDs.includes(ID);
+    includes(id) {
+        return this.ids.includes(id);
     }
 
+    getLearningAmount() {
+        let index = this.ids.indexOf(id);
+        if (index !== -1) {
+            return this.amount[index];
+        }
+        return -1;
+    }
+
+
     // increment id by 1,
-    // or add ID and set amount to 1
-    push(ID) {
-        let index = this.IDs.indexOf(ID);
+    // or add id and set amount to 1
+    push(id) {
+        let index = this.ids.indexOf(id);
         if (index !== -1) {
             this.amount[index]++;
         } else {
-            this.IDs.push(ID);
+            this.ids.push(id);
             this.amount.push(1);
         }
     }
 
     // either add id, with amount 'to'
     // or set amount of id to 'to'
-    pushBack(ID, to) {
-        let index = this.IDs.indexOf(ID);
+    pushBack(id, to) {
+        let index = this.ids.indexOf(id);
         if (index !== -1) {
             this.amount[index] = to;
         } else {
-            this.IDs.push(ID);
+            this.ids.push(id);
             this.amount.push(to);
         }
     }
 
-    attemptFinish(ID, required) {
-        let index = this.IDs.indexOf(ID);
+    attemptFinish(id, required) {
+        let index = this.ids.indexOf(id);
         if (index === -1) {
             return false;
         }
-        if (amount[index] >= required) {
-            this.IDs.splice(index, 1);
+        if (this.amount[index] >= required) {
+            this.ids.splice(index, 1);
             this.amount.splice(index, 1);
             return true;
         }
@@ -190,7 +200,7 @@ export class SpacedRepetition extends Algorithm {
     // the order
     responseStack;
 
-    // order of IDs to be seen
+    // order of ids to be seen
     order;
 
     // different 'states' that the algorithm is in
@@ -228,7 +238,7 @@ export class SpacedRepetition extends Algorithm {
 
         // init all arrays
         this.order = this.random.shuffle(
-            // cool trick to make a list of IDs
+            // cool trick to make a list of ids
             [...Array(this.prompts.length).keys()]
         );
         this.seen = [];
@@ -251,7 +261,7 @@ export class SpacedRepetition extends Algorithm {
         // continuity check
         // this ensures our algorithm is actually following the stack properly.
         if (id !== this.order[0]) {
-            throw new Error("Handled response is for the wrong ID!");
+            throw new Error("Handled response is for the wrong id!");
         }
 
         // this relentless push prioritises performance over memory
@@ -326,6 +336,10 @@ export class SpacedRepetition extends Algorithm {
         let id = this.order[0];
 
         // checks if this id has been seen before
-        return new Prompt(!this.seen.includes(id), id);
+        return new Prompt(
+            !this.seen.includes(id), 
+            id,
+            this.learning.getLearningAmount(id)
+        );
     }
 }

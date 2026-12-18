@@ -53,6 +53,7 @@ const form = document.getElementById("answer-form");
 const box = document.getElementById("answer");
 const prompt = document.getElementById("prompt");
 const result = document.getElementById("result");
+const info = document.getElementById("info");
 
 // NEW SYSTEM
 
@@ -146,6 +147,14 @@ function displayNextPrompt(type) {
     lastTime = Date.now();
     prompt.textContent = prompts[currentID];
     box.value = "";
+    let la = nextPrompt.info;
+    if (la !== -1) {
+        info.textContent = la + "/3";
+    } else if (nextPrompt.isNew) {
+        info.textContent = "New word!"
+    } else {
+        info.textContent = "";
+    }
 }
 
 // ...
