@@ -95,7 +95,7 @@ export class SpacedRepetition extends Algorithm {
             // most basic logic of all, take current answer and reinsert later
             // has no memory - for now
             this.order.splice(
-                getPresentationDelay(timeMillis, answerType),
+                this.getPresentationDelay(timeMillis, answerType),
                 0, this.order.shift()
             )
         }
