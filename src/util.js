@@ -13,7 +13,8 @@ export class Random {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     }
 
-    // random number up to
+    // random integer up to max value
+    // (exclusive)
     upTo(max) {
         return Math.floor(this.next() * (max + 1));
     }

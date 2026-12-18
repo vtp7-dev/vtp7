@@ -108,6 +108,7 @@ function processResponse(answer) {
     }
 };
 
+// ...
 function getType(answer) {
     if (getCurrentDefs().includes(answer)) {
         return ResultType.CORRECT;

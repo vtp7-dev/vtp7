@@ -134,6 +134,8 @@ class LearningList {
         return this.IDs.includes(ID);
     }
 
+    // increment id by 1,
+    // or add ID and set amount to 1
     push(ID) {
         let index = this.IDs.indexOf(ID);
         if (index !== -1) {
@@ -142,6 +144,31 @@ class LearningList {
             this.IDs.push(ID);
             this.amount.push(1);
         }
+    }
+
+    // either add id, with amount 'to'
+    // or set amount of id to 'to'
+    pushBack(ID, to) {
+        let index = this.IDs.indexOf(ID);
+        if (index !== -1) {
+            this.amount[index] = to;
+        } else {
+            this.IDs.push(ID);
+            this.amount.push(to);
+        }
+    }
+
+    attemptFinish(ID, required) {
+        let index = this.IDs.indexOf(ID);
+        if (index === -1) {
+            return false;
+        }
+        if (amount[index] >= required) {
+            this.IDs.splice(index, 1);
+            this.amount.splice(index, 1);
+            return true;
+        }
+        return false;
     }
 }
 
@@ -219,6 +246,7 @@ export class SpacedRepetition extends Algorithm {
         let timeTaken = response.timeTaken;
         let id = response.id;
         let answerType = response.answerType;
+        let timeFinished = response.timeFinished;
 
         // continuity check
         // this ensures our algorithm is actually following the stack properly.
@@ -234,15 +262,20 @@ export class SpacedRepetition extends Algorithm {
         // most basic logic of all, take current answer and reinsert later
         // has no memory - for now
         this.order.splice(
-            this.getPresentationDelay(timeTaken, answerType, id),
+            this.getPresentationDelay(timeTaken, answerType, id, timeFinished),
             0, this.order.shift()
         )
     }
 
     // main part of algorithm
-    getPresentationDelay(millis, type, id) {
+    getPresentationDelay(millis, type, id, timeFinished) {
+        const LEARNING_AMOUNT = 3;
+        const LEARNING_CORRECT_DELAY = 20;
+        const LEARNING_WRONG_DELAY = 6;
+        const FIRST_TRY_DELAY = 30;
+
         // default to stay on same card.
-        let index = 1;
+        let index = 0;
         let isLearning = this.learning.includes(id);
         let isFirstTry = this.firstTry.includes(id);
 
@@ -250,15 +283,24 @@ export class SpacedRepetition extends Algorithm {
         if (type === ResultType.CORRECT) {
             // handle correct answers
             if (isLearning) {
-                // handle learning
+                this.learning.push(id);
+                index = LEARNING_CORRECT_DELAY;
             } else if (isFirstTry) {
-                // handle learn
+                this.learnt.push(id, timeFinished);
+                index = this.len - 1; // learnt words go to back
             } else {
-                // handle firstTry
+                this.firstTry.push(id);
+                index = FIRST_TRY_DELAY;
             }
         } else {
             // handle wrong answers
-            // handle learning
+            this.learning.pushBack(id, 0);
+            index = LEARNING_WRONG_DELAY;
+        }
+
+        if (this.learning.attemptFinish(id, LEARNING_AMOUNT)) {
+            this.learnt.push(id, timeFinished);
+            index = this.len - 1; // learnt words go to back
         }
 
         // make sure we return integer index
