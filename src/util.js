@@ -21,7 +21,7 @@ export class Random {
     shuffle(items) {
         const copy = [...items];
         for (let i = copy.length - 1; i > 0; i--) {
-            const j = this.int(0, i);
+            const j = this.upTo(i);
             [copy[i], copy[j]] = [copy[j], copy[i]];
         }
         return copy;
