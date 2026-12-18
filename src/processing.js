@@ -93,6 +93,7 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
+    // debug
     if (true) {
         for (let i = 0; i < 6000; i++) {
             let a = Date.now();
@@ -103,6 +104,11 @@ async function init() {
             }
             console.log(Date.now() - a);
         }
+        console.log(prompt.textContent);
+        let a = Date.now();
+        algorithm.generateOrder(algorithm.responseStack);
+        console.log(Date.now() - a);
+        console.log(prompt.textContent);
     }
 }
 
