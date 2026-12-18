@@ -101,26 +101,31 @@ form.addEventListener("submit", (event) => {
 async function init() {
     // load db and construct word order
     await initLocalDb();
+    // sync responseStack eventually
+    // 1. locally, browser session/storage
+    // 2. publicly, external database
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
     // debug test
-    if (false) {
-        for (let i = 0; i < 6000; i++) {
-            let a = Date.now();
-            if (Math.random() > 0.2) {
-                processResponse(getCurrentDefs()[0]);
-            } else {
-                processResponse("wrong");
-            }
-            console.log(Date.now() - a);
-        }
-        console.log(prompt.textContent);
+    // testFor(6000);
+}
+
+function testFor(g) {
+    for (let i = 0; i < g; i++) {
         let a = Date.now();
-        algorithm.generateOrder(algorithm.responseStack);
+        if (Math.random() > 0.2) {
+            processResponse(getCurrentDefs()[0]);
+        } else {
+            processResponse("wrong");
+        }
         console.log(Date.now() - a);
-        console.log(prompt.textContent);
     }
+    console.log(prompt.textContent);
+    let a = Date.now();
+    algorithm.generateOrder(algorithm.responseStack);
+    console.log(Date.now() - a);
+    console.log(prompt.textContent);
 }
 
 // ...

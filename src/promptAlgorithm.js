@@ -281,14 +281,16 @@ export class SpacedRepetition extends Algorithm {
     getPresentationDelay(millis, type, id, timeFinished) {
         // V_ followed by an abbreviation represents
         // the amount of variance given to that
-        // delay
+        // delay.
+        // these also will be stored and loaded
+        // externally eventually.
         const LEARNING_AMOUNT = 3;
-        const LEARNING_CORRECT_DELAY = 20;
-        const V_LCD = 5;
-        const LEARNING_WRONG_DELAY = 6;
+        const LEARNING_CORRECT_DELAY = 10;
+        const V_LCD = 4;
+        const LEARNING_WRONG_DELAY = 5;
         const V_LWD = 2;
-        const FIRST_TRY_DELAY = 30;
-        const V_FTD = 10;
+        const FIRST_TRY_DELAY = 20;
+        const V_FTD = 7;
 
         // default to stay on same card.
         let index = 0;
@@ -304,8 +306,7 @@ export class SpacedRepetition extends Algorithm {
                     + this.random.upTo(V_LCD) + 1;
             } else if (isFirstTry) {
                 this.firstTry.splice(
-                    this.firstTry.indexOf(id),
-                    1
+                    this.firstTry.indexOf(id), 1
                 )
                 this.learnt.push(id, timeFinished);
                 index = this.len - 1; // learnt words go to back
