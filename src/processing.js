@@ -68,6 +68,10 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
+    //testing perforamce
+    for (let i = 0; i < 6354; i++) {
+        processResponse("wrong");
+    }
 }
 
 // ...
