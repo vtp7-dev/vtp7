@@ -135,7 +135,7 @@ class LearningList {
         return this.ids.includes(id);
     }
 
-    getLearningAmount() {
+    getLearningAmount(id) {
         let index = this.ids.indexOf(id);
         if (index !== -1) {
             return this.amount[index];
@@ -296,6 +296,10 @@ export class SpacedRepetition extends Algorithm {
                 this.learning.push(id);
                 index = LEARNING_CORRECT_DELAY;
             } else if (isFirstTry) {
+                this.firstTry.splice(
+                    this.firstTry.indexOf(id),
+                    1
+                )
                 this.learnt.push(id, timeFinished);
                 index = this.len - 1; // learnt words go to back
             } else {
