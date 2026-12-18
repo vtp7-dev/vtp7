@@ -40,6 +40,12 @@ import {prompts, defs, rawDefs, initLocalDb} from "./io/localDb.js";
 let usedTypo = false;
 let currentID = -1;
 
+// algorithm system
+
+import {RandomSelection, SpacedRepetition} from "./promptAlgorithm.js";
+
+let algorithm;
+
 const ResultType = Object.freeze({
     CORRECT: "correct",
     WRONG: "wrong",
@@ -63,6 +69,7 @@ form.addEventListener("submit", (event) => {
 async function init() {
     // load db and construct word order
     await initLocalDb();
+    algorithm = new SpacedRepetition(prompts.length);
     displayNextPrompt();
 }
 
@@ -145,9 +152,9 @@ function cleanResponse(answer) {
     return answer.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
 }
 
-// remove answer argument later
+// chooses next prompt
 function displayNextPrompt() {
-    currentID = Math.floor(Math.random() * prompts.length);
+    currentID = algorithm.nextPrompt();
     prompt.textContent = prompts[currentID];
     box.value = "";
 }
