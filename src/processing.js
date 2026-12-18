@@ -67,7 +67,7 @@ async function init() {
     await initLocalDb();
     algorithm = new SpacedRepetition(prompts.length, []);
     lastTime = Date.now();
-    displayNextPrompt();
+    displayNextPrompt(null);
 }
 
 // ...
