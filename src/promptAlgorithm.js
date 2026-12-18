@@ -72,6 +72,10 @@ class LearntList {
         this.times.push(timeFinished);
     }
 
+    includes(ID) {
+        return this.IDs.includes(ID);
+    }
+
     getAndRemoveRandomDue(random, dueMS) {
         // nothing learnt check
         if (this.IDs.length === 0) {
@@ -124,6 +128,10 @@ class LearningList {
     constructor() {
         this.IDs = [];
         this.amount = [];
+    }
+
+    includes(ID) {
+        return this.IDs.includes(ID);
     }
 
     push(ID) {
