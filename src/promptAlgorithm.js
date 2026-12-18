@@ -19,12 +19,12 @@ export const ResultType = Object.freeze({
 });
 
 export class Response {
-    resultType;
+    answerType;
     timeMillis;
     id;
 
     constructor(type, timeMillis, id) {
-        this.resultType = type;
+        this.answerType = type;
         this.timeMillis = timeMillis;
         this.id = id;
     }
@@ -65,7 +65,7 @@ export class SpacedRepetition extends Algorithm {
         for (const response of responseStack) {
             let timeMillis = response.timeMillis;
             let id = response.id;
-            let resultType = response.resultType;
+            let answerType = response.answerType;
             console.log("STACK: "+id);
             // for now we will just navigate the shuffled list in order.
             // trying to see if this maintains continuity.
@@ -75,7 +75,8 @@ export class SpacedRepetition extends Algorithm {
 
     // placeholder: goes in order
     nextPrompt(response) {
-        if (response !== null && response.resultType !== null) {
+        console.log("received response: "+response.answerType);
+        if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
         }
         this.generateOrder(
