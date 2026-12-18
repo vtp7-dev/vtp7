@@ -65,7 +65,7 @@ form.addEventListener("submit", (event) => {
 async function init() {
     // load db and construct word order
     await initLocalDb();
-    algorithm = new SpacedRepetition(prompts.length, []);
+    algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
 }
