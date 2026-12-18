@@ -105,6 +105,7 @@ export class SpacedRepetition extends Algorithm {
     getPresentationDelay(millis, type) {
         // eg 0.1 inserts correct answers into back 10% of the order
         const CORRECT_INSERTION_SLICE = 0.75;
+        // min/max values for wrong answers returning - can be delayed
         const MIN_WRONG_RETURN = 6;
         const MAX_WRONG_RETURN = 8;
         let index;
@@ -118,8 +119,8 @@ export class SpacedRepetition extends Algorithm {
                 MAX_WRONG_RETURN - MIN_WRONG_RETURN + 1
             ) + MIN_WRONG_RETURN;
         }
-        console.log("Inserted " + type + " answer at index: " + index);
-        return index;
+        //console.log("Inserted " + type + " answer at index: " + index);
+        return Math.round(index);
     }
 
     // placeholder: goes in order

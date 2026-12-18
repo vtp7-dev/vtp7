@@ -111,7 +111,8 @@ function displayNextPrompt(type) {
         new Response(type, lastTime - Date.now(), currentID)
     );
     currentID = nextPrompt.id;
-    console.log(nextPrompt.isNew);
+    // need to implement is new later
+    //console.log(nextPrompt.isNew);
     lastTime = Date.now();
     prompt.textContent = prompts[currentID];
     box.value = "";
