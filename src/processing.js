@@ -147,7 +147,7 @@ function displayNextPrompt(type) {
     lastTime = Date.now();
     prompt.textContent = prompts[currentID];
     box.value = "";
-    let la = nextPrompt.info;
+    let la = nextPrompt.learningAmount;
     if (la !== -1) {
         info.textContent = la + "/3";
     } else if (nextPrompt.isNew) {

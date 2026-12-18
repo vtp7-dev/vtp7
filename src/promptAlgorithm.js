@@ -331,9 +331,7 @@ export class SpacedRepetition extends Algorithm {
         // ensure this isnt a null 'query' response
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
-            this.handleResponse(response)
-            console.log(this.learning.ids);
-            console.log(this.learning.amount);
+            this.handleResponse(response);
         }
 
         this.handleDue();
