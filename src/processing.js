@@ -60,9 +60,9 @@ form.addEventListener("submit", (event) => {
     processResponse(answer)
 });
 
-function init() {
+async function init() {
     // load db and construct word order
-    initLocalDb();
+    await initLocalDb();
     displayNextPrompt();
 }
 
@@ -176,8 +176,7 @@ function getCurrentDefs() {
 }
 
 function getCurrentDefsFormatted() {
-    return getCurrentDefs()
-        .map(([label, value]) => `${label}: ${value}`)
+    return rawDefs[currentID]
         .join(", ");
 }
 
