@@ -74,13 +74,19 @@ export class SpacedRepetition extends Algorithm {
             let id = response.id;
             let answerType = response.answerType;
             // continuity check
+            // this ensures our algorithm is actually following the stack properly.
             if (id !== this.order[0]) {
                 throw new Error("Response stack contains response for wrong ID(s)!");
             }
 
-            // for now we will just navigate the shuffled list in order.
-            // trying to see if this maintains continuity.
-            this.order.push(this.order.shift())
+            // super super basic spaced repetition.
+            if (answerType === ResultType.CORRECT) {
+                this.order.push(this.order.shift())
+            } else {
+                // makes it reappear the card after next card
+                // hopefully
+                this.order.splice(1, 0, this.order.shift())
+            }
         }
     }
 
