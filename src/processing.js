@@ -93,6 +93,17 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
+    if (false) {
+        for (let i = 0; i < 6000; i++) {
+            let a = Date.now();
+            if (Math.random() > 0.2) {
+                processResponse(defs[0]);
+            } else {
+                processResponse("wrong");
+            }
+            console.log(Date.now() - a);
+        }
+    }
 }
 
 // ...

@@ -279,22 +279,29 @@ export class SpacedRepetition extends Algorithm {
 
     // main part of algorithm
     getPresentationDelay(millis, type, id, timeFinished) {
+        // V_ followed by an abbreviation represents
+        // the amount of variance given to that
+        // delay
         const LEARNING_AMOUNT = 3;
         const LEARNING_CORRECT_DELAY = 20;
+        const V_LCD = 5;
         const LEARNING_WRONG_DELAY = 6;
+        const V_LWD = 2;
         const FIRST_TRY_DELAY = 30;
+        const V_FTD = 10;
 
         // default to stay on same card.
         let index = 0;
         let isLearning = this.learning.includes(id);
         let isFirstTry = this.firstTry.includes(id);
 
-        // TODO: FINISH ALGORITHM LOGIC
+        // TODO: UPGRADE ALGORITHM + FINE TUNING
         if (type === ResultType.CORRECT) {
             // handle correct answers
             if (isLearning) {
                 this.learning.push(id);
-                index = LEARNING_CORRECT_DELAY;
+                index = LEARNING_CORRECT_DELAY
+                    + this.random.upT(V_LCD) + 1;
             } else if (isFirstTry) {
                 this.firstTry.splice(
                     this.firstTry.indexOf(id),
@@ -304,12 +311,14 @@ export class SpacedRepetition extends Algorithm {
                 index = this.len - 1; // learnt words go to back
             } else {
                 this.firstTry.push(id);
-                index = FIRST_TRY_DELAY;
+                index = FIRST_TRY_DELAY
+                    + this.random.upT(V_FTD) + 1;
             }
         } else {
             // handle wrong answers
             this.learning.pushBack(id, 0);
-            index = LEARNING_WRONG_DELAY;
+            index = LEARNING_WRONG_DELAY
+                + this.random.upT(V_LWD) + 1;
         }
 
         if (this.learning.attemptFinish(id, LEARNING_AMOUNT)) {
