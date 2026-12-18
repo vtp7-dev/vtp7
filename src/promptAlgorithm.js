@@ -60,7 +60,10 @@ export class SpacedRepetition extends Algorithm {
 
     generateOrder(responseStack) {
         this.random = new Random(50);
-        this.order = this.random.shuffle(this.prompts);
+        this.order = this.random.shuffle(
+            // cool trick to make a list of IDs
+            [...Array(this.prompts.length).keys()]
+        );
         // implement spaced repetition here!!
         for (const response of responseStack) {
             let timeMillis = response.timeMillis;
