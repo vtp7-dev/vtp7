@@ -1,4 +1,4 @@
-import {Random} from "./random.js"
+import {Random} from "./util.js"
 
 export class Algorithm {
     prompts;
