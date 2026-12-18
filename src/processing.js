@@ -39,6 +39,14 @@
  * recomputing it every time
  */
 
+/*
+ * dev log 3.5
+ * new fast version has been implemented
+ * its really fast
+ * all 6000 responses processed <1 sec
+ * takes 0-1ms per response
+ */
+
 import {adaptedTypoScore, clamp} from "./util.js";
 
 const form = document.getElementById("answer-form");
@@ -84,9 +92,6 @@ async function init() {
     algorithm = new SpacedRepetition(prompts, []);
     lastTime = Date.now();
     displayNextPrompt(null);
-    for (let i = 0; i < 6000; i++) {
-        processResponse("wrong2");
-    }
 }
 
 // ...

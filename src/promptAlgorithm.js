@@ -62,35 +62,55 @@ export class RandomSelection extends Algorithm {
 // to doing individual operations and resetting later
 // when/if needed
 export class SpacedRepetition extends Algorithm {
-    random;
-    responseStack;
-    order;
-    shuffledIDs;
+    // re-used numbers
     len;
+
+    // re-used PRNG
+    random;
+
+    // previously given responses, that determine
+    // the order
+    responseStack;
+
+    // order of IDs to be seen
+    order;
+
+    // different 'states' that the algorithm is in
+    // based on the responseStack
     seen;
+    learning;
+    firstTry;
 
     constructor(prompts, responseStack) {
         super(prompts);
         this.responseStack = responseStack;
-        this.random = new Random(50);
-        this.shuffledIDs = this.random.shuffle(
-            // cool trick to make a list of IDs
-            [...Array(this.prompts.length).keys()]
-        );
+        //this.random = new Random(50);
         this.generateOrder(this.responseStack);
         this.len = this.prompts.length;
     }
 
+    // run through a full responseStack
+    // can be used to sync
+    // or repair in case of desync
+    //
+    // NOTE: removed shuffledIDs, it was pointless
     generateOrder(responseStack) {
         this.random = new Random(50);
-        this.order = [...this.shuffledIDs];
+        this.order = this.random.shuffle(
+            // cool trick to make a list of IDs
+            [...Array(this.prompts.length).keys()]
+        );
         this.seen = [];
+        //TODO: IMPLEMENT THESE
+        this.learning = [];
+        this.firstTry = [];
 
         for (const response of responseStack) {
             this.handleResponse(response);
         }
     }
 
+    // id must be updated after response handled
     handleResponse(response) {
         let timeMillis = response.timeMillis;
         let id = response.id;
@@ -146,15 +166,7 @@ export class SpacedRepetition extends Algorithm {
         // ensure this isnt a null 'query' response
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
-
-            let debug = Date.now();
-
-            //this.generateOrder(
-            //    this.responseStack
-            //)
-
             this.handleResponse(response)
-            console.log(Date.now() - debug);
         }
 
         // next prompt will be next in the order
