@@ -156,6 +156,7 @@ export class SpacedRepetition extends Algorithm {
             console.log(Date.now() - debug);
         }
 
+
         let id = this.order[0];
         return new Prompt(!this.seen.includes(id), id);
     }
