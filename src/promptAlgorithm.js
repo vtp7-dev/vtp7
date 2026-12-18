@@ -57,12 +57,12 @@ export class SpacedRepetition extends Algorithm {
         super(prompts);
         this.current = 0;
         this.responseStack = responseStack;
-        this.order = this.generateOrder(this.responseStack);
         this.random = new Random(50);
         this.shuffledIDs = this.random.shuffle(
             // cool trick to make a list of IDs
             [...Array(this.prompts.length).keys()]
         );
+        this.order = this.generateOrder(this.responseStack);
     }
 
     generateOrder(responseStack) {
