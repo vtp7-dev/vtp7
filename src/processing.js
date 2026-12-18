@@ -31,7 +31,7 @@ const result = document.getElementById("result");
 
 // NEW SYSTEM
 
-import {prompts, defs, rawDefs, initLocalDb} from "./io/localDb";
+import {prompts, defs, rawDefs, initLocalDb} from "./io/localDb.js";
 
 //const prompts = ["1", "2", "3", "4"];
 // this must be cleaned before hand
