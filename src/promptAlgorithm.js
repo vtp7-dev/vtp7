@@ -301,7 +301,7 @@ export class SpacedRepetition extends Algorithm {
             if (isLearning) {
                 this.learning.push(id);
                 index = LEARNING_CORRECT_DELAY
-                    + this.random.upT(V_LCD) + 1;
+                    + this.random.upTo(V_LCD) + 1;
             } else if (isFirstTry) {
                 this.firstTry.splice(
                     this.firstTry.indexOf(id),
@@ -312,13 +312,13 @@ export class SpacedRepetition extends Algorithm {
             } else {
                 this.firstTry.push(id);
                 index = FIRST_TRY_DELAY
-                    + this.random.upT(V_FTD) + 1;
+                    + this.random.upTo(V_FTD) + 1;
             }
         } else {
             // handle wrong answers
             this.learning.pushBack(id, 0);
             index = LEARNING_WRONG_DELAY
-                + this.random.upT(V_LWD) + 1;
+                + this.random.upTo(V_LWD) + 1;
         }
 
         if (this.learning.attemptFinish(id, LEARNING_AMOUNT)) {
