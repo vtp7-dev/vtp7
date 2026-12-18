@@ -57,6 +57,10 @@ export class RandomSelection extends Algorithm {
 // this algorithm is very slow, but im tryna see what works rn
 // it should rebuild order every time a response is asked for
 // this does mean you will always get a consistent stack
+
+// FOLLOW UP: I've moved from recomputing every single time
+// to doing individual operations and resetting later
+// when/if needed
 export class SpacedRepetition extends Algorithm {
     random;
     responseStack;
@@ -141,16 +145,17 @@ export class SpacedRepetition extends Algorithm {
     nextPrompt(response) {
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
+
+            let debug = Date.now();
+
+            //this.generateOrder(
+            //    this.responseStack
+            //)
+
+            this.handleResponse(response)
+            console.log(Date.now() - debug);
         }
-        let debug = Date.now();
 
-        //this.generateOrder(
-        //    this.responseStack
-        //)
-
-        this.handleResponse(response)
-
-        console.log(Date.now() - debug);
         let id = this.order[0];
         return new Prompt(!this.seen.includes(id), id);
     }
