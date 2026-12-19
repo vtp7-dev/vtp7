@@ -68,7 +68,7 @@ const info = document.getElementById("info");
 
 // NEW SYSTEM
 
-import {prompts, defs, rawDefs, initLocalDb} from "./io/localDb.js";
+import {prompts, defs, rawDefs, constants, initLocalDb} from "./io/localDb.js";
 
 //const prompts = ["1", "2", "3", "4"];
 // this must be cleaned before hand
@@ -104,11 +104,23 @@ async function init() {
     // sync responseStack eventually
     // 1. locally, browser session/storage
     // 2. publicly, external database
-    algorithm = new SpacedRepetition(prompts, []);
+    algorithm = new SpacedRepetition(prompts, [], constants);
     lastTime = Date.now();
     displayNextPrompt(null);
     // debug test
     // testFor(6000);
+    testConstants();
+}
+
+function testConstants() {
+    for (let i = 0; i < 100; i++) {
+        algorithm = new SpacedRepetition(prompts, [], new SpacedRepetition.AlgorithmConstants(
+            3, 10, 4, i, 2, 20, 7, 604800000)
+        );
+        lastTime = Date.now();
+        displayNextPrompt(null);
+        console.log("Learning amount (i=" + i + "): " + testFor(1000));
+    }
 }
 
 function testFor(g) {
@@ -124,13 +136,14 @@ function testFor(g) {
         learningCards += algorithm.learning.length;
         time += Date.now() - a;
     }
-    console.log("card before regen: " + prompt.textContent);
-    console.log("average learning cards: " + learningCards / g);
-    console.log("average time/res: " + time / g);
+    //console.log("card before regen: " + prompt.textContent);
+    //console.log("average learning cards: " + learningCards / g);
+    //console.log("average time/res: " + time / g);
     let a = Date.now();
     algorithm.generateOrder(algorithm.responseStack);
-    console.log("total regen time: " + Date.now() - a);
-    console.log("card after regen: " + prompt.textContent);
+    //console.log("total regen time: " + (Date.now() - a) + "ms");
+    //console.log("card after regen: " + prompt.textContent);
+    return learningCards / g;
 }
 
 // ...
@@ -180,8 +193,6 @@ function displayNextPrompt(type) {
         )
     );
     currentID = nextPrompt.id;
-    // need to implement is new later
-    //console.log(nextPrompt.isNew);
     lastTime = Date.now();
     prompt.textContent = prompts[currentID];
     box.value = "";

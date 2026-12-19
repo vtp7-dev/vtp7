@@ -78,7 +78,7 @@ class LearntList {
         return this.ids.includes(id);
     }
 
-    getAndRemoveRandomDue(random, dueMS) {
+    getAndRemoveRandomDue(random, dueMS, now) {
         // nothing learnt check
         if (this.ids.length === 0) {
             return null;
@@ -90,7 +90,7 @@ class LearntList {
             return null;
         }
 
-        let id = ids[index];
+        let id = this.ids[index];
 
         this.ids.splice(index, 1);
         this.times.splice(index, 1);
@@ -98,11 +98,11 @@ class LearntList {
         return id;
     }
 
-    getRandomDueIndex(random, dueMS) {
+    getRandomDueIndex(random, dueMS, now) {
         let due = [];
 
-        for (let i = 0; i < ids.length; i++) {
-            if (Date.now() - this.times[i] > dueMS) {
+        for (let i = 0; i < this.ids.length; i++) {
+            if (now - this.times[i] > dueMS) {
                 due.push(i);
             }
         }
@@ -114,21 +114,22 @@ class LearntList {
 
         // fast exit
         if (due.length === 1) {
-            return due[0];
+            return 0;
         }
 
-        let randomIndex = due[random.upTo(due.length)];
-        return randomIndex;
+        return random.upTo(due.length);
     }
 }
 
 class LearningList {
     ids;
     amount;
+    length;
 
     constructor() {
         this.ids = [];
         this.amount = [];
+        this.length = 0;
     }
 
     includes(id) {
@@ -153,6 +154,7 @@ class LearningList {
         } else {
             this.ids.push(id);
             this.amount.push(1);
+            this.length++;
         }
     }
 
@@ -165,6 +167,7 @@ class LearningList {
         } else {
             this.ids.push(id);
             this.amount.push(to);
+            this.length++;
         }
     }
 
@@ -176,6 +179,7 @@ class LearningList {
         if (this.amount[index] >= required) {
             this.ids.splice(index, 1);
             this.amount.splice(index, 1);
+            this.length--;
             return true;
         }
         return false;
@@ -220,10 +224,38 @@ export class SpacedRepetition extends Algorithm {
     // so they don't come back before they
     // are due.
     learnt;
+    
+    // CONSTANTS
+    static AlgorithmConstants = class {
+        LEARNING_AMOUNT;
+        LEARNING_CORRECT_DELAY;
+        V_LCD ;
+        LEARNING_WRONG_DELAY;
+        V_LWD;
+        FIRST_TRY_DELAY;
+        V_FTD;
+        DUE_MS;
 
-    constructor(prompts, responseStack) {
+        constructor(LEARNING_AMOUNT, LEARNING_CORRECT_DELAY,
+                    V_LCD, LEARNING_WRONG_DELAY, V_LWD,
+                    FIRST_TRY_DELAY, V_FTD, DUE_MS) {
+            this.LEARNING_AMOUNT = LEARNING_AMOUNT;
+            this.LEARNING_CORRECT_DELAY = LEARNING_CORRECT_DELAY;
+            this.V_LCD = V_LCD;
+            this.LEARNING_WRONG_DELAY = LEARNING_WRONG_DELAY;
+            this.V_LWD = V_LWD;
+            this.FIRST_TRY_DELAY = FIRST_TRY_DELAY;
+            this.V_FTD = V_FTD;
+            this.DUE_MS = DUE_MS;
+        }
+    }
+
+    constants;
+
+    constructor(prompts, responseStack, constants) {
         super(prompts);
         this.responseStack = responseStack;
+        this.constants = constants;
         //this.random = new Random(50);
         this.generateOrder(this.responseStack);
         this.len = this.prompts.length;
@@ -283,13 +315,6 @@ export class SpacedRepetition extends Algorithm {
         // delay.
         // these also will be stored and loaded
         // externally eventually.
-        const LEARNING_AMOUNT = 3;
-        const LEARNING_CORRECT_DELAY = 10;
-        const V_LCD = 4;
-        const LEARNING_WRONG_DELAY = 5;
-        const V_LWD = 2;
-        const FIRST_TRY_DELAY = 20;
-        const V_FTD = 7;
 
         // default to stay on same card.
         let index = 0;
@@ -301,8 +326,8 @@ export class SpacedRepetition extends Algorithm {
             // handle correct answers
             if (isLearning) {
                 this.learning.push(id);
-                index = LEARNING_CORRECT_DELAY
-                    + this.random.upTo(V_LCD) + 1;
+                index = this.constants.LEARNING_CORRECT_DELAY
+                    + this.random.upTo(this.constants.V_LCD) + 1;
             } else if (isFirstTry) {
                 this.firstTry.splice(
                     this.firstTry.indexOf(id), 1
@@ -311,17 +336,20 @@ export class SpacedRepetition extends Algorithm {
                 index = this.len - 1; // learnt words go to back
             } else {
                 this.firstTry.push(id);
-                index = FIRST_TRY_DELAY
-                    + this.random.upTo(V_FTD) + 1;
+                index = this.constants.FIRST_TRY_DELAY
+                    + this.random.upTo(this.constants.V_FTD) + 1;
             }
         } else {
             // handle wrong answers
             this.learning.pushBack(id, 0);
-            index = LEARNING_WRONG_DELAY
-                + this.random.upTo(V_LWD) + 1;
+            index = this.constants.LEARNING_WRONG_DELAY
+                + this.random.upTo(this.constants.V_LWD) + 1;
         }
 
-        if (this.learning.attemptFinish(id, LEARNING_AMOUNT)) {
+        if (this.learning.attemptFinish(
+            id,
+            this.constants.LEARNING_AMOUNT)
+        ) {
             this.learnt.push(id, timeFinished);
             index = this.len - 1; // learnt words go to back
         }
@@ -334,18 +362,34 @@ export class SpacedRepetition extends Algorithm {
         if (this.responseStack.length % 10 !== 0) {
             return;
         }
+        let last;
+        if (last = this.getLastResponse() === undefined) {
+            return;
+        }
 
-        const DUE_MS = 86400000; // 7 days
+        let dueID = this.learnt.getAndRemoveRandomDue(
+            this.random,
+            this.constants.DUE_MS,
+            // this is safe because we check earlier.
+            // used to ensure time continuity (roughly).
+            last.timeFinished
+        );
 
-        let dueID = this.learnt.getAndRemoveRandomDue(this.random, DUE_MS);
         if (dueID === null) {
             return;
         }
 
+        // first remove them from old position
+        this.order.splice(
+            this.order.indexOf(dueID),
+            1
+        )
+
         // insert due cards at 5th index.
         this.order.splice(
             4,
-            0, dueID
+            0,
+            dueID
         )
     }
 
@@ -368,5 +412,9 @@ export class SpacedRepetition extends Algorithm {
             id,
             this.learning.getLearningAmount(id)
         );
+    }
+
+    getLastResponse() {
+        return this.responseStack[this.responseStack.length - 1];
     }
 }
