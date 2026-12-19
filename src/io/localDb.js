@@ -5,6 +5,25 @@
  * and needs to use brackets to create multiple alternative definitions
  */
 
+/*
+ * new planned functionality:
+ * load these constants from storage.
+ */
+
+import {SpacedRepetition} from "../promptAlgorithm.js";
+
+const LEARNING_AMOUNT = 3;
+const LEARNING_CORRECT_DELAY = 10;
+const V_LCD = 4;
+const LEARNING_WRONG_DELAY = 5;
+const V_LWD = 2;
+const FIRST_TRY_DELAY = 20;
+const V_FTD = 7;
+const DUE_MS = 604800000; // 604,800,000 = 7 days
+
+export const constants =
+    new SpacedRepetition.AlgorithmConstants(3, 10, 4, 5, 2, 20, 7, 604800000);
+
 // we need 2 arrays, 1 with all prompts, uncleaned
 // and another with definitons, all cleaned and duplicated in case of brackets
 export const prompts = [];
