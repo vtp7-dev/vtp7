@@ -68,7 +68,8 @@ const info = document.getElementById("info");
 
 // NEW SYSTEM
 
-import {prompts, defs, rawDefs, constants, initLocalDb} from "./io/localDb.js";
+import {prompts, defs, rawDefs, constants, responseStack,
+    initLocalDb, saveResponseStack} from "./io/localDb.js";
 
 //const prompts = ["1", "2", "3", "4"];
 // this must be cleaned before hand
@@ -100,16 +101,15 @@ form.addEventListener("submit", (event) => {
 
 async function init() {
     // load db and construct word order
+    // and load response stack
     await initLocalDb();
-    // sync responseStack eventually
-    // 1. locally, browser session/storage
-    // 2. publicly, external database
-    algorithm = new SpacedRepetition(prompts, [], constants);
+
+    algorithm = new SpacedRepetition(prompts, responseStack, constants);
     lastTime = Date.now();
     displayNextPrompt(null);
-    // debug test
+    // debug tests
     // testFor(6000);
-    testConstants();
+    // testConstants();
 }
 
 function testConstants() {
@@ -136,13 +136,13 @@ function testFor(g) {
         learningCards += algorithm.learning.length;
         time += Date.now() - a;
     }
-    //console.log("card before regen: " + prompt.textContent);
-    //console.log("average learning cards: " + learningCards / g);
-    //console.log("average time/res: " + time / g);
+    console.log("card before regen: " + prompt.textContent);
+    console.log("average learning cards: " + learningCards / g);
+    console.log("average time/res: " + time / g);
     let a = Date.now();
     algorithm.generateOrder(algorithm.responseStack);
-    //console.log("total regen time: " + (Date.now() - a) + "ms");
-    //console.log("card after regen: " + prompt.textContent);
+    console.log("total regen time: " + (Date.now() - a) + "ms");
+    console.log("card after regen: " + prompt.textContent);
     return learningCards / g;
 }
 
@@ -187,7 +187,7 @@ function displayNextPrompt(type) {
     let nextPrompt = algorithm.nextPrompt(
         new Response(
             type,
-            lastTime - Date.now(),
+            Date.now() - lastTime,
             Date.now(),
             currentID
         )
@@ -204,6 +204,7 @@ function displayNextPrompt(type) {
     } else {
         info.textContent = "";
     }
+    saveResponseStack(algorithm.responseStack);
 }
 
 // ...

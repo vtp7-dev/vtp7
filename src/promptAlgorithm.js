@@ -13,9 +13,9 @@ export class Algorithm {
 }
 
 export const ResultType = Object.freeze({
-    CORRECT: "correct",
-    WRONG: "wrong",
-    TYPO: "typo"
+    CORRECT: 0,
+    WRONG: 1,
+    TYPO: 2
 });
 
 export class Response {
@@ -256,9 +256,9 @@ export class SpacedRepetition extends Algorithm {
         super(prompts);
         this.responseStack = responseStack;
         this.constants = constants;
+        this.len = this.prompts.length;
         //this.random = new Random(50);
         this.generateOrder(this.responseStack);
-        this.len = this.prompts.length;
     }
 
     // run through a full responseStack
@@ -293,6 +293,9 @@ export class SpacedRepetition extends Algorithm {
         // continuity check
         // this ensures our algorithm is actually following the stack properly.
         if (id !== this.order[0]) {
+            console.log("order: " + this.order);
+            console.log("stack: " + this.responseStack);
+            console.log("id: " + id);
             throw new Error("Handled response is for the wrong id!");
         }
 
@@ -302,8 +305,9 @@ export class SpacedRepetition extends Algorithm {
         this.seen.push(id);
 
         // most basic logic of all, take current answer and reinsert later
+        let delay = this.getPresentationDelay(timeTaken, answerType, id, timeFinished);
         this.order.splice(
-            this.getPresentationDelay(timeTaken, answerType, id, timeFinished),
+            delay,
             0, this.order.shift()
         )
     }
