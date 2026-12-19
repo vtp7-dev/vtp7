@@ -270,7 +270,6 @@ export class SpacedRepetition extends Algorithm {
         this.seen.push(id);
 
         // most basic logic of all, take current answer and reinsert later
-        // has no memory - for now
         this.order.splice(
             this.getPresentationDelay(timeTaken, answerType, id, timeFinished),
             0, this.order.shift()
@@ -331,14 +330,28 @@ export class SpacedRepetition extends Algorithm {
         return Math.round(index);
     }
 
-    // TODO: FINISH DUE LOGIC
     handleDue() {
+        if (this.responseStack.length % 10 !== 0) {
+            return;
+        }
 
+        const DUE_MS = 86400000; // 7 days
+
+        let dueID = this.learnt.getAndRemoveRandomDue(this.random, DUE_MS);
+        if (dueID === null) {
+            return;
+        }
+
+        // insert due cards at 5th index.
+        this.order.splice(
+            4,
+            0, dueID
+        )
     }
 
     // ...
     nextPrompt(response) {
-        // ensure this isnt a null 'query' response
+        // ensure this isn't a null 'query' response
         if (response !== null && response.answerType !== null) {
             this.responseStack.push(response);
             this.handleResponse(response);

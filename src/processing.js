@@ -112,6 +112,8 @@ async function init() {
 }
 
 function testFor(g) {
+    let learningCards = 0;
+    let time = 0;
     for (let i = 0; i < g; i++) {
         let a = Date.now();
         if (Math.random() > 0.2) {
@@ -119,13 +121,16 @@ function testFor(g) {
         } else {
             processResponse("wrong");
         }
-        console.log(Date.now() - a);
+        learningCards += algorithm.learning.length;
+        time += Date.now() - a;
     }
-    console.log(prompt.textContent);
+    console.log("card before regen: " + prompt.textContent);
+    console.log("average learning cards: " + learningCards / g);
+    console.log("average time/res: " + time / g);
     let a = Date.now();
     algorithm.generateOrder(algorithm.responseStack);
-    console.log(Date.now() - a);
-    console.log(prompt.textContent);
+    console.log("total regen time: " + Date.now() - a);
+    console.log("card after regen: " + prompt.textContent);
 }
 
 // ...
