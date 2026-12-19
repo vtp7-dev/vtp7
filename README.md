@@ -18,4 +18,4 @@ _TODO_
 12. rigidness for users :cross:
 13. customisability :yellow_cross:
 
-use [https://vtp7-dev.github.io/vtp7/src/](/src) to access website right now.
+use [https://vtp7-dev.github.io/vtp7/src/](/vtp7/src) to access website right now.
