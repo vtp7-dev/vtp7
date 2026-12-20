@@ -30,6 +30,8 @@ export const prompts = [];
 export const defs = [];
 // we also need raw defs to show correct answers
 export const rawDefs = [];
+// lines to read out
+export const readOuts = [];
 // stored responseStack.
 // might be shared with the one is
 // promptAlgorithm.js,
@@ -53,6 +55,7 @@ export async function initLocalDb() {
         for (const item of data) {
             // immediately accept prompt
             prompts.push(item.prompt);
+            readOuts.push(item.readOut);
             let temp = [];
             let temp1 = [];
             // iterate every definition

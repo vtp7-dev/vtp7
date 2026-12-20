@@ -68,7 +68,7 @@ const info = document.getElementById("info");
 
 // NEW SYSTEM
 
-import {prompts, defs, rawDefs, constants, responseStack,
+import {prompts, defs, rawDefs, readOuts, constants, responseStack,
     initLocalDb, saveResponseStack} from "./io/localDb.js";
 
 //const prompts = ["1", "2", "3", "4"];
@@ -204,7 +204,23 @@ function displayNextPrompt(type) {
     } else {
         info.textContent = "";
     }
+    sayPrompt();
     saveResponseStack(algorithm.responseStack);
+}
+
+// experimental read out style.
+// doesn't really work
+// if you don't have a german
+// voice
+function sayPrompt() {
+    let utterance =
+        new SpeechSynthesisUtterance(readOuts[currentID]);
+    console.log(readOuts[currentID]);
+    utterance.rate = 0.6;
+    utterance.lang = "de";
+    console.log(window.speechSynthesis.getVoices());
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
 }
 
 // ...
