@@ -59,6 +59,7 @@
  */
 
 import {adaptedTypoScore, clamp} from "./util.js";
+import {sayLegacy} from "./sound/sound.js";
 
 const form = document.getElementById("answer-form");
 const box = document.getElementById("answer");
@@ -213,14 +214,7 @@ function displayNextPrompt(type) {
 // if you don't have a german
 // voice
 function sayPrompt() {
-    let utterance =
-        new SpeechSynthesisUtterance(readOuts[currentID]);
-    console.log(readOuts[currentID]);
-    utterance.rate = 0.6;
-    utterance.lang = "de";
-    console.log(window.speechSynthesis.getVoices());
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    sayLegacy(readOuts[currentID])
 }
 
 // ...
