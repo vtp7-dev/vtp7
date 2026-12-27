@@ -350,12 +350,16 @@ export class SpacedRepetition extends Algorithm {
                 + this.random.upTo(this.constants.V_LWD) + 1;
         }
 
+        // this only returns true if the id
+        // has enough successes to be considered
+        // learnt, then the id gets removed.
         if (this.learning.attemptFinish(
             id,
             this.constants.LEARNING_AMOUNT)
         ) {
             this.learnt.push(id, timeFinished);
             index = this.len - 1; // learnt words go to back
+                                  // due handling will fix this eventually
         }
 
         // make sure we return integer index
